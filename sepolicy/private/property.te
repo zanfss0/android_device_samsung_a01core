@@ -1,0 +1,2 @@
+# Declarado tambem no vendor de fabrica, que ja tem as regras de uso
+type multisim_prop, property_type;

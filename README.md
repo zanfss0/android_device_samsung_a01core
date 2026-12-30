@@ -1,1 +1,161 @@
-# android_device_samsung_a01core
+# LineageOS 18.1 device tree - Samsung Galaxy A01 Core (SM-A013M)
+
+Unofficial LineageOS 18.1 (Android 11) device tree for the Samsung Galaxy A01 Core.
+
+> **Status: experimental.** The ROM has not been fully compiled or booted yet.
+> Do not expect a daily driver, and read [Before flashing](#before-flashing) first.
+
+| Item | Status |
+|---|---|
+| Kernel | Boots on a real SM-A013M (tested inside TWRP, touch works) |
+| LineageOS 18.1 product configuration | Accepted by the build system |
+| SELinux enforcing | Policy compiles with the stock vendor policy; not tested on the device |
+| `super.img` generation | Tested with stock `system` and `product` images |
+| Full ROM build and first boot | Not done yet |
+| Wi-Fi, audio, calls, camera, sensors, Bluetooth | Unknown until the first boot |
+
+## Supported models
+
+| Model | Supported | Notes |
+|---|---|---|
+| **SM-A013M** (Galaxy A01 Core, Latin America) | **Yes, the only target** | 2 GB RAM / 32 GB storage, firmware A013MUBS3AWC1 |
+| SM-A013F (Galaxy A01 Core) | No | Untested |
+| SM-A013G (Galaxy A01 Core) | No | Untested |
+| SM-M013F (Galaxy M01 Core) | No | Untested, similar hardware |
+
+**Do not flash builds of this tree on other models.** The `super.img` contains the SM-A013M
+`vendor` and `odm` partitions, and the firmware extractor refuses any other firmware.
+
+## Device specifications
+
+| | SM-A013M |
+|---|---|
+| Codename | `a01core` (product `a01coreub`) |
+| SoC | MediaTek MT6739 |
+| CPU | Quad-core Arm Cortex-A53, running a 32-bit kernel and userspace |
+| GPU | PowerVR GE8100 |
+| RAM | 2 GB (1 GB variants also exist) |
+| Storage | 32 GB (16 GB variants also exist), microSD slot |
+| Display | 5.3", 720 x 1480 |
+| Rear camera | 8 MP, f/2.2, LED flash |
+| Front camera | 5 MP, f/2.4 |
+| Battery | 3000 mAh, Li-Ion |
+| Dimensions | 141.7 x 67.5 x 8.6 mm, 150 g |
+| Stock OS | Android 10 (Go edition) |
+| Kernel | Linux 4.14.141 |
+| Partitions | Dynamic (`super`), non-A/B, with a dedicated recovery partition |
+
+## How this tree works
+
+| Partition | Source |
+|---|---|
+| `boot` | Built, using `prebuilt/kernel` and `prebuilt/dtb` |
+| `system`, `product` | Built (LineageOS, Android Go configuration) |
+| `vendor`, `odm` | Stock SM-A013M images, packed into `super.img` by the build |
+| `vbmeta` | Stock Samsung image with the AVB flags set to 3 (verification disabled) |
+| `dtbo`, `recovery` and everything else | Not touched |
+
+The stock Android 10 `vendor` is kept, so the system ships VNDK 29.
+
+### Partition sizes (`lpdump`)
+
+| Item | Bytes |
+|---|---|
+| `super` | 2365587456 |
+| `main` group limit | 2361393152 |
+| Stock `vendor` | 182202368 |
+| Stock `odm` | 4349952 |
+| Left for `system` + `product` | 2174840832 |
+| `boot` | 33554432 |
+
+### Files
+
+| Path | Purpose |
+|---|---|
+| `BoardConfig.mk`, `device.mk`, `lineage_a01core.mk` | Board and product configuration |
+| `Android.mk` | `pacote-odin` target, which creates the Odin package |
+| `sepolicy/private` | Rules that used to live in Samsung's `system` |
+| `rootdir/fstab.mt6739` | First stage mounts |
+| `prebuilt/kernel`, `kernel/a013m.patch` | Kernel and the changes made to its source |
+| `prebuilt/dtb` | Device tree blob, identical to the stock SM-A013G / SM-M013F one |
+| `prebuilt/dtbo-ltn.img` | Latin America overlays. Reference only: not built, do not flash |
+| `tools/extrair-firmware.py` | Extracts the stock files from the firmware |
+| `tools/mkdtimg-samsung.py` | Creates dtb/dtbo images in Samsung's format |
+
+## Building
+
+Requirements: 64-bit Linux, about 300 GB of free disk space, 16 GB of RAM, `lz4`, and the
+usual Android 11 build dependencies.
+
+1. Get the source:
+
+       repo init -u https://github.com/LineageOS/android.git -b lineage-18.1 --git-lfs
+       repo sync -c --no-tags
+       git clone https://github.com/zanfss0/android_device_samsung_a01core device/samsung/a01core
+
+2. Extract the stock files. You need the complete **A013MUBS3AWC1** firmware, as the full
+   ZIP or just the `AP_*.tar.md5` file:
+
+       python3 device/samsung/a01core/tools/extrair-firmware.py FIRMWARE.zip
+
+   The files go to `prebuilt/firmware/`. They belong to Samsung and are not part of this
+   repository.
+
+3. Build:
+
+       source build/envsetup.sh
+       lunch lineage_a01core-userdebug
+       m pacote-odin
+
+Output, in `out/target/product/a01core/`:
+
+- `lineage_a01core-odin.tar`: `boot.img`, `super.img` and the correct `vbmeta.img`, for the
+  AP field in Odin.
+- `super.img`: `system`, `vendor`, `product` and `odm` (`m superimage` builds only this).
+
+## Before flashing
+
+- The bootloader must be unlocked. This wipes the phone and permanently trips Knox.
+- **Back up `sec_efs`, `efs`, `nvram`, `nvdata`, `nvcfg`, `protect1` and `protect2`** to a
+  computer. They hold the IMEI and network calibration. Never share these files.
+- Keep a complete stock firmware at hand, **binary 3 or newer**. Older ones are rejected.
+- **Do not flash the `vbmeta.img` generated by the build** or any empty vbmeta. One SM-A013M
+  stopped booting (`OK_NOT_SIGNED`) with an empty one installed. The Odin package already
+  contains the right file.
+- Coming from the stock ROM, format data in recovery.
+
+You do this at your own risk.
+
+## SELinux
+
+- The ROM is configured as **enforcing**. In `userdebug` builds only `su` and `backuptool` are
+  permissive, which is the LineageOS default.
+- The LineageOS policy was compiled together with the stock A013MUBS3AWC1 vendor policy, using
+  the same options as `init`, without errors or `neverallow` violations.
+- `TARGET_HAS_FUSEBLK_SEPOLICY_ON_VENDOR := true` is mandatory. Without it both policies
+  conflict and the phone cannot boot, not even in permissive mode.
+- To check on the device: `adb shell getenforce` and `adb shell dmesg | grep avc`.
+
+## Kernel
+
+Built from https://github.com/almondnguyen/android_kernel_samsung_a01core (commit `108ef42fe`)
+with `kernel/a013m.patch` applied, `a01core_defconfig` and Android's GCC 4.9.
+
+The public source forces SELinux to permissive. The patch removes that, restores dm-verity and
+selects the Latin America overlays. The kernel used by the public TWRP builds is always
+permissive, so it cannot replace this one.
+
+## Related
+
+- OrangeFox recovery: https://github.com/zanfss0/android_device_samsung_a01core-recovery
+
+## Credits
+
+- LineageOS and the Android Open Source Project
+- almondnguyen: kernel source and the
+  [a01core TWRP tree](https://github.com/almondnguyen/twrp_device_samsung_a01core)
+- Everyone who tested builds on a real SM-A013M
+
+## Licenses
+
+Files in this tree: Apache-2.0. `prebuilt/kernel` and `kernel/a013m.patch`: GPL-2.0.

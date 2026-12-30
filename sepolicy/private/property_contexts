@@ -1,0 +1,6 @@
+# Propriedades que o RIL da Samsung grava. Rotulos iguais aos do system stock.
+persist.ims.gcfmode     u:object_r:exported_radio_prop:s0
+persist.ims.mock.       u:object_r:exported_radio_prop:s0
+persist.ims.pctmode     u:object_r:exported_radio_prop:s0
+persist.ril.            u:object_r:radio_prop:s0
+ro.multisim.            u:object_r:multisim_prop:s0

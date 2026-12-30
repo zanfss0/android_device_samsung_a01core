@@ -1,0 +1,10 @@
+# HAL de GPU da MediaTek (vendor.mediatek.hardware.gpu@1.0). O vendor de fabrica
+# traz as regras, mas a lista de clientes ficava no system da Samsung.
+attribute hal_gpu_client;
+
+typeattribute bootanim hal_gpu_client;
+typeattribute cameraserver hal_gpu_client;
+typeattribute platform_app hal_gpu_client;
+typeattribute priv_app hal_gpu_client;
+typeattribute system_app hal_gpu_client;
+typeattribute system_server hal_gpu_client;

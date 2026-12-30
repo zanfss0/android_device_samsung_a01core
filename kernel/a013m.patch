@@ -1,0 +1,56 @@
+diff --git a/arch/arm/configs/a01core_defconfig b/arch/arm/configs/a01core_defconfig
+index 9ac3201df..ca683253a 100755
+--- a/arch/arm/configs/a01core_defconfig
++++ b/arch/arm/configs/a01core_defconfig
+@@ -623,7 +623,7 @@ CONFIG_ATAGS=y
+ CONFIG_BUILD_ARM_APPENDED_DTB_IMAGE=y
+ CONFIG_BUILD_ARM_APPENDED_DTB_IMAGE_NAMES="mt6739"
+ CONFIG_BUILD_ARM_DTB_OVERLAY_IMAGE=y
+-CONFIG_BUILD_ARM_DTB_OVERLAY_IMAGE_NAMES="k39tv1_bsp_1g_titan-bringup k39tv1_bsp_1g_titan-00 k39tv1_bsp_1g_titan-01 k39tv1_bsp_1g_titan-02 k39tv1_bsp_1g_titan-03"
++CONFIG_BUILD_ARM_DTB_OVERLAY_IMAGE_NAMES="samsung/mt6739_a01core_ltn_open_00 samsung/mt6739_a01core_ltn_open_01 samsung/mt6739_a01core_ltn_open_02"
+ CONFIG_ZBOOT_ROM_TEXT=0
+ CONFIG_ZBOOT_ROM_BSS=0
+ # CONFIG_ARM_APPENDED_DTB is not set
+@@ -2045,7 +2045,7 @@ CONFIG_DM_CRYPT=y
+ # CONFIG_DM_DELAY is not set
+ CONFIG_DM_UEVENT=y
+ # CONFIG_DM_FLAKEY is not set
+-# CONFIG_DM_VERITY is not set
++CONFIG_DM_VERITY=y
+ CONFIG_DM_VERITY_FEC=y
+ # CONFIG_DM_SWITCH is not set
+ # CONFIG_DM_LOG_WRITES is not set
+@@ -5434,7 +5434,7 @@ CONFIG_SECURITY_SELINUX_BOOTPARAM_VALUE=1
+ # CONFIG_SECURITY_SELINUX_DISABLE is not set
+ CONFIG_SECURITY_SELINUX_DEVELOP=y
+ # CONFIG_SECURITY_SELINUX_ALWAYS_ENFORCE is not set
+-CONFIG_SECURITY_SELINUX_ALWAYS_PERMISSIVE=y
++# CONFIG_SECURITY_SELINUX_ALWAYS_PERMISSIVE is not set
+ CONFIG_SECURITY_SELINUX_AVC_STATS=y
+ CONFIG_SECURITY_SELINUX_CHECKREQPROT_VALUE=0
+ # CONFIG_SECURITY_SMACK is not set
+@@ -5442,9 +5442,9 @@ CONFIG_SECURITY_SELINUX_CHECKREQPROT_VALUE=0
+ # CONFIG_SECURITY_APPARMOR is not set
+ # CONFIG_SECURITY_LOADPIN is not set
+ # CONFIG_SECURITY_YAMA is not set
+-# CONFIG_INTEGRITY is not set
++CONFIG_INTEGRITY=y
+ # CONFIG_INTEGRITY_SIGNATURE is not set
+-# CONFIG_INTEGRITY_AUDIT is not set
++CONFIG_INTEGRITY_AUDIT=y
+ # CONFIG_IMA is not set
+ # CONFIG_EVM is not set
+ 
+diff --git a/security/selinux/ss/status.c b/security/selinux/ss/status.c
+index 577e3b246..7cddcff83 100755
+--- a/security/selinux/ss/status.c
++++ b/security/selinux/ss/status.c
+@@ -64,7 +64,7 @@ struct page *selinux_kernel_status_page(void)
+ #elif defined(CONFIG_SECURITY_SELINUX_ALWAYS_PERMISSIVE)
+ 			status->enforcing = 0;
+ #else
+-			status->enforcing = enforcing_enabled(state);
++			status->enforcing = selinux_enforcing;
+ #endif
+ // ] SEC_SELINUX_PORTING_COMMON
+ 			/*
