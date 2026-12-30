@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 
-# Android Go (2 GB de RAM)
+# Android Go
 $(call inherit-product, $(SRC_TARGET_DIR)/product/go_defaults.mk)
 
 # Base de telefone, somente 32 bits
@@ -18,9 +18,14 @@ PRODUCT_NAME := lineage_a01core
 PRODUCT_DEVICE := a01core
 PRODUCT_BRAND := samsung
 PRODUCT_MANUFACTURER := samsung
-PRODUCT_MODEL := SM-A013M
+
+# Modelo e fingerprint da firmware extraida. Sem ela, o BoardConfig.mk avisa.
+-include device/samsung/a01core/prebuilt/firmware/firmware.mk
+PRODUCT_MODEL := $(FIRMWARE_MODEL)
 
 PRODUCT_GMS_CLIENTID_BASE := android-samsung
 
-# Fingerprint stock do SM-A013M
-include device/samsung/a01core/info-aparelho.mk
+BUILD_FINGERPRINT := $(FIRMWARE_FINGERPRINT)
+
+PRODUCT_BUILD_PROP_OVERRIDES += \
+    PRIVATE_BUILD_DESC="$(FIRMWARE_DESC)"

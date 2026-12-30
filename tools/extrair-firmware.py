@@ -1,21 +1,18 @@
 #!/usr/bin/env python3
-"""Extrai da firmware stock do SM-A013M o que a ROM reaproveita.
+"""Extrai da firmware stock do Galaxy A01 Core / M01 Core o que a ROM reaproveita.
 
 Uso: python3 tools/extrair-firmware.py FIRMWARE
 FIRMWARE: o .zip completo ou o arquivo AP_*.tar.md5. Precisa do programa "lz4".
+Use a firmware do MESMO modelo em que a ROM vai ser gravada.
 
 Gera em prebuilt/firmware/:
   vendor.img, odm.img   particoes de fabrica, entram na super.img
   vbmeta.img            o da Samsung, so com as flags em 3 (verificacao desligada)
+  firmware.mk           modelo, fingerprint e tamanhos, lidos pelo build
 """
-import hashlib, os, shutil, struct, subprocess, sys, tarfile, tempfile, zipfile
+import hashlib, os, re, shutil, struct, subprocess, sys, tarfile, tempfile, zipfile
 
-SHA256 = {  # A013MUBS3AWC1
-    'vendor.img': '95a7d2c7a065a486cd07479e31b45900fe6cfd93f62265a9d66cb14a1ed4244a',
-    'odm.img': 'ad6a7cc8ee8692d5ca4de7e3020dc6e2e422892ca3cedc9869f674a48dd2663b',
-    'vbmeta.img': 'c9f46d0f44ed66a679d7c9920485c1178c6a80f454b20155b9013211389e9e9d',
-}
-MODELO = b'SM-A013M'
+MODELOS = ('SM-A013F', 'SM-A013G', 'SM-A013M', 'SM-M013F')
 SAIDA = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                      'prebuilt', 'firmware')
 
@@ -24,12 +21,56 @@ def erro(msg):
     sys.exit('ERRO: ' + msg)
 
 
-def sha256(caminho):
-    h = hashlib.sha256()
+def raiz_verity(caminho, tam, sal):
+    """Raiz da arvore de hashes (dm-verity) dos primeiros "tam" bytes."""
     with open(caminho, 'rb') as f:
-        for b in iter(lambda: f.read(1 << 22), b''):
-            h.update(b)
-    return h.hexdigest()
+        nivel = b''.join(hashlib.sha256(sal + f.read(4096)).digest()
+                         for _ in range(tam // 4096))
+    while True:
+        nivel += bytes(-len(nivel) % 4096)
+        if len(nivel) == 4096:
+            return hashlib.sha256(sal + nivel).digest()
+        nivel = b''.join(hashlib.sha256(sal + nivel[i:i + 4096]).digest()
+                         for i in range(0, len(nivel), 4096))
+
+
+def confere(vbmeta, pasta, nomes):
+    """Confere as imagens com os hashes gravados no vbmeta da Samsung."""
+    auth, = struct.unpack('>Q', vbmeta[12:20])
+    ini, tam = struct.unpack('>QQ', vbmeta[96:112])
+    pos = 256 + auth + ini
+    fim, falta = pos + tam, set(nomes)
+    while pos < fim:
+        tipo, n = struct.unpack('>QQ', vbmeta[pos:pos + 16])
+        d = vbmeta[pos + 16:pos + 16 + n]
+        pos += 16 + n
+        if tipo != 1:
+            continue
+        tam_img, = struct.unpack('>Q', d[4:12])
+        a, b, c = struct.unpack('>III', d[88:100])
+        q = d[164:]
+        nome = q[:a].decode()
+        if nome in falta:
+            print('conferindo', nome, flush=True)
+            if raiz_verity(os.path.join(pasta, nome + '.img'), tam_img,
+                           q[a:a + b]) != q[a + b:a + b + c]:
+                erro(nome + '.img nao confere com o vbmeta: firmware corrompida')
+            falta.discard(nome)
+    if falta:
+        erro('o vbmeta nao descreve: ' + ', '.join(sorted(falta)))
+
+
+def propriedades(caminho, nomes):
+    """Le valores do build.prop direto da imagem."""
+    with open(caminho, 'rb') as f:
+        dados = f.read()
+    valores = []
+    for nome in nomes:
+        m = re.search(rb'(?:^|\n)' + re.escape(nome.encode()) + rb'=([^\s\0]+)', dados)
+        if not m:
+            erro(nome + ' nao encontrado')
+        valores.append(m[1].decode())
+    return valores
 
 
 def separa_ap(entrada, destino):
@@ -90,22 +131,28 @@ class Sparse:
 
 
 def separa_super(caminho, destino, nomes):
+    """Extrai as particoes e devolve tamanho da super, grupo e limite do grupo."""
     with open(caminho, 'rb') as f:
         img = Sparse(f)
         meta = img.le(4096 + 2 * 4096, 65536)
         if meta[:4] != b'0PLA':
             erro('metadata da super.img nao encontrada')
         cab, = struct.unpack('<I', meta[8:12])
-        tabela = [struct.unpack('<III', meta[80 + 12 * i:92 + 12 * i]) for i in range(2)]
+        tabela = [struct.unpack('<III', meta[80 + 12 * i:92 + 12 * i]) for i in range(4)]
 
         def linhas(i):
             ini, n, tam = tabela[i]
             return [meta[cab + ini + k * tam:][:tam] for k in range(n)]
 
         trechos = [struct.unpack('<QIQI', e) for e in linhas(1)]
-        falta = set(nomes)
+        grupos = [(g[:36].rstrip(b'\0').decode(), struct.unpack('<Q', g[40:48])[0])
+                  for g in linhas(2)]
+        blocos = [struct.unpack('<Q', b[16:24])[0] for b in linhas(3)]
+        falta, usados, todas = set(nomes), set(), []
         for p in linhas(0):
             nome = p[:36].rstrip(b'\0').decode()
+            todas.append(nome)
+            usados.add(struct.unpack('<I', p[48:52])[0])
             if nome not in falta:
                 continue
             _, primeiro, n, _ = struct.unpack('<IIII', p[36:52])
@@ -121,6 +168,10 @@ def separa_super(caminho, destino, nomes):
             falta.discard(nome)
         if falta:
             erro('nao encontrei na super.img: ' + ', '.join(sorted(falta)))
+        if set(todas) != {'system', 'vendor', 'product', 'odm'} or len(usados) != 1 \
+                or len(blocos) != 1:
+            erro('layout da super.img diferente do esperado: ' + ' '.join(todas))
+        return blocos[0], *grupos[usados.pop()]
 
 
 def main():
@@ -147,18 +198,39 @@ def main():
         vb = os.path.join(tmp, 'vbmeta.img')
         with open(vb, 'rb') as f:
             dados = f.read()
-        if dados[:4] != b'AVB0' or MODELO not in dados:
-            erro('esta firmware nao e do ' + MODELO.decode())
-        separa_super(os.path.join(tmp, 'super.img'), tmp, ('vendor', 'odm'))
-        for nome, certo in SHA256.items():
-            if sha256(os.path.join(tmp, nome)) != certo:
-                erro(nome + ' difere do A013MUBS3AWC1, a unica versao conferida')
+        if dados[:4] != b'AVB0':
+            erro('vbmeta.img invalido')
+        tam, grupo, limite = separa_super(os.path.join(tmp, 'super.img'), tmp,
+                                          ('vendor', 'odm'))
+        confere(dados, tmp, ('vendor', 'odm'))
+        modelo, fingerprint = propriedades(
+            os.path.join(tmp, 'vendor.img'),
+            ('ro.product.vendor.model', 'ro.vendor.build.fingerprint'))
+        if modelo not in MODELOS:
+            erro('modelo %s nao previsto (%s)' % (modelo, ', '.join(MODELOS)))
+        # marca/produto/aparelho:versao/id/incremental:tipo/chaves
+        m = re.fullmatch(r'[^/]+/([^/]+)/[^:]+:([^/]+)/([^/]+)/([^:]+):([^/]+)/(\S+)', fingerprint)
+        if not m:
+            erro('fingerprint inesperado: ' + fingerprint)
+        produto, versao, ident, incremental, tipo, chaves = m.groups()
         with open(vb, 'wb') as f:
             f.write(dados[:120] + struct.pack('>I', 3) + dados[124:])
+        with open(os.path.join(tmp, 'firmware.mk'), 'w') as f:
+            f.write('# Gerado por tools/extrair-firmware.py\n'
+                    'FIRMWARE_MODEL := %s\n'
+                    'FIRMWARE_FINGERPRINT := %s\n'
+                    'FIRMWARE_DESC := %s-%s %s %s %s %s\n'
+                    'FIRMWARE_SUPER_SIZE := %d\n'
+                    'FIRMWARE_GROUP := %s\n'
+                    'FIRMWARE_GROUP_SIZE := %d\n'
+                    % (modelo, fingerprint, produto, tipo, versao, ident, incremental,
+                       chaves, tam, grupo, limite))
 
-        os.makedirs(SAIDA, exist_ok=True)
-        for nome in SHA256:
+        shutil.rmtree(SAIDA, ignore_errors=True)
+        os.makedirs(SAIDA)
+        for nome in ('vendor.img', 'odm.img', 'vbmeta.img', 'firmware.mk'):
             os.replace(os.path.join(tmp, nome), os.path.join(SAIDA, nome))
+    print('Modelo: %s, firmware %s' % (modelo, incremental))
     print('Pronto:', SAIDA)
 
 

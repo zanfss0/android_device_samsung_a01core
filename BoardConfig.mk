@@ -42,7 +42,7 @@ TARGET_USES_PREBUILT_VENDOR_SEPOLICY := true
 TARGET_HAS_FUSEBLK_SEPOLICY_ON_VENDOR := true
 BOARD_PLAT_PRIVATE_SEPOLICY_DIR += $(DEVICE_PATH)/sepolicy/private
 
-# O dtbo NAO e gerado de proposito: o de fabrica do A013M ja e o correto.
+# O dtbo NAO e gerado de proposito: o de fabrica de cada modelo ja e o correto.
 
 # Particoes
 BOARD_FLASH_BLOCK_SIZE := 131072
@@ -57,18 +57,19 @@ TARGET_COPY_OUT_VENDOR := vendor
 TARGET_COPY_OUT_ODM := odm
 BOARD_ROOT_EXTRA_FOLDERS := cache efs optics prism omr
 
-# Super: valores do lpdump de um SM-A013M real (A013MUBS3AWC1)
-BOARD_SUPER_PARTITION_SIZE := 2365587456
-BOARD_SUPER_PARTITION_GROUPS := main
-BOARD_MAIN_PARTITION_LIST := system vendor product odm
-BOARD_MAIN_SIZE := 2361393152
-BOARD_BUILD_SUPER_IMAGE_BY_DEFAULT := true
-
-# vendor e odm de fabrica, incluidos na super.img (ver README)
+# Arquivos e tamanhos da firmware de fabrica do modelo escolhido (ver README)
 FIRMWARE_PATH := $(DEVICE_PATH)/prebuilt/firmware
-ifneq ($(words $(wildcard $(addprefix $(FIRMWARE_PATH)/,vendor.img odm.img vbmeta.img))),3)
+ifneq ($(words $(wildcard $(addprefix $(FIRMWARE_PATH)/,vendor.img odm.img vbmeta.img firmware.mk))),4)
 $(error Falta a firmware de fabrica: rode $(DEVICE_PATH)/tools/extrair-firmware.py)
 endif
+include $(FIRMWARE_PATH)/firmware.mk
+
+# Super: system e product compilados, vendor e odm de fabrica
+BOARD_SUPER_PARTITION_SIZE := $(FIRMWARE_SUPER_SIZE)
+BOARD_SUPER_PARTITION_GROUPS := $(FIRMWARE_GROUP)
+BOARD_$(call to-upper,$(FIRMWARE_GROUP))_PARTITION_LIST := system vendor product odm
+BOARD_$(call to-upper,$(FIRMWARE_GROUP))_SIZE := $(FIRMWARE_GROUP_SIZE)
+BOARD_BUILD_SUPER_IMAGE_BY_DEFAULT := true
 BOARD_PREBUILT_VENDORIMAGE := $(FIRMWARE_PATH)/vendor.img
 BOARD_PREBUILT_ODMIMAGE := $(FIRMWARE_PATH)/odm.img
 
