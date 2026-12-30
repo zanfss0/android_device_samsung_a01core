@@ -2,7 +2,7 @@
 
 Unofficial LineageOS 18.1 (Android 11) device tree for every Galaxy A01 Core and M01 Core model.
 
-> **Status: the ROM has not been compiled or booted on any model yet.**
+> **Status: the ROM compiles, but it has not been tested on any phone yet.**
 > Read [Before flashing](#before-flashing) first.
 
 ## Supported models
@@ -14,8 +14,8 @@ Unofficial LineageOS 18.1 (Android 11) device tree for every Galaxy A01 Core and
 | SM-A013M | Galaxy A01 Core (Latin America) | A013MUBS3AWC1 |
 | SM-M013F | Galaxy M01 Core | M013FDDU7AWA1 |
 
-"Checked" means on a PC: build configuration, SELinux policy and model detection. Nothing was
-run on a phone.
+"Checked" means on a PC: build configuration, SELinux policy and model detection. The ROM has not
+been installed or booted on a phone.
 
 **One build works on all of them.** The installation ZIP only replaces `system`, `product` and
 `boot`. The stock `vendor` and `odm` stay on the phone, and the ROM reads the model from them
