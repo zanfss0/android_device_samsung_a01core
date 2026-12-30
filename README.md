@@ -14,13 +14,12 @@ Unofficial LineageOS 18.1 (Android 11) device tree for every Galaxy A01 Core and
 | SM-A013M | Galaxy A01 Core (Latin America) | A013MUBS3AWC1 |
 | SM-M013F | Galaxy M01 Core | M013FDDU7AWA1 |
 
-"Checked" means on a PC: extraction, build configuration and SELinux policy. Nothing was run on
-a phone.
+"Checked" means on a PC: build configuration, SELinux policy and model detection. Nothing was
+run on a phone.
 
-One tree covers all of them. The model is chosen by the stock firmware you extract before
-building: the stock partitions, partition sizes, model name and fingerprint come from it.
-
-**A finished build only fits the model whose firmware was used.** Do not flash it on another one.
+**One build works on all of them.** The installation ZIP only replaces `system`, `product` and
+`boot`. The stock `vendor` and `odm` stay on the phone, and the ROM reads the model from them
+while booting, so a SM-A013F shows up as SM-A013F and a SM-M013F as SM-M013F.
 
 ## Device specifications
 
@@ -47,9 +46,8 @@ building: the stock partitions, partition sizes, model name and fingerprint come
 |---|---|
 | `boot` | Built, using `prebuilt/kernel` and `prebuilt/dtb` |
 | `system`, `product` | Built (LineageOS, Android Go configuration) |
-| `vendor`, `odm` | Stock images of your model, packed into `super.img` by the build |
-| `vbmeta` | Stock image of your model with the AVB flags set to 3 (verification disabled) |
-| `dtbo`, `recovery` and everything else | Not touched |
+| `vendor`, `odm` | Not touched: the ones already on the phone are used |
+| `vbmeta`, `dtbo`, `recovery` and everything else | Not touched |
 
 The stock Android 10 `vendor` is kept, so the system ships VNDK 29.
 
@@ -59,32 +57,32 @@ The stock Android 10 `vendor` is kept, so the system ships VNDK 29.
 |---|---|
 | `super` | 2365587456 |
 | `main` group limit | 2361393152 |
-| Stock `odm` | 4349952 |
-| Stock `vendor` | 182202368 to 182317056 |
-| Left for `system` + `product` | About 2174 MB |
-| `boot` | 33554432 |
+| Reserved for the stock `vendor` and `odm` | 201326592 |
+| Limit for `system` + `product` | 2160066560 |
+| `boot`, `recovery` | 33554432 |
 
-The layout is the same in the four firmwares above. The extractor reads it from the firmware, so
-nothing has to be edited by hand.
+The layout is the same in the four firmwares above.
 
 ### Files
 
 | Path | Purpose |
 |---|---|
 | `BoardConfig.mk`, `device.mk`, `lineage_a01core.mk` | Board and product configuration |
-| `Android.mk` | `pacote-odin` target, which creates the Odin package |
+| `system.prop` | Makes the ROM use the model stored in the stock `odm` and `vendor` |
+| `Android.mk` | Optional `pacote-odin` target |
 | `sepolicy/private` | Rules that used to live in Samsung's `system` |
 | `rootdir/fstab.mt6739` | First stage mounts |
+| `rootdir/recovery.fstab` | Partitions used to create the installation ZIP |
 | `prebuilt/kernel`, `kernel/a013m.patch` | Kernel and the changes made to its source |
 | `prebuilt/dtb` | Device tree blob, identical to the stock one of every model |
 | `prebuilt/dtbo-ltn.img` | SM-A013M overlays. Reference only: not built, do not flash |
-| `tools/extrair-firmware.py` | Extracts the stock files from the firmware |
+| `tools/extrair-firmware.py` | Creates the vbmeta for your model from its stock firmware |
 | `tools/mkdtimg-samsung.py` | Creates dtb/dtbo images in Samsung's format |
 
 ## Building
 
-Requirements: 64-bit Linux, about 300 GB of free disk space, 16 GB of RAM, `lz4`, and the
-usual Android 11 build dependencies.
+Requirements: 64-bit Linux, about 300 GB of free disk space, 16 GB of RAM, and the usual
+Android 11 build dependencies. No stock firmware is needed.
 
 1. Get the source:
 
@@ -92,29 +90,26 @@ usual Android 11 build dependencies.
        repo sync -c --no-tags
        git clone https://github.com/zanfss0/android_device_samsung_a01core device/samsung/a01core
 
-2. Extract the stock files. You need the complete Android 10 firmware **of your own model**,
-   as the full ZIP or just the `AP_*.tar.md5` file:
-
-       python3 device/samsung/a01core/tools/extrair-firmware.py FIRMWARE.zip
-
-   The script checks the images against Samsung's own hashes and prints the model it found.
-   The files go to `prebuilt/firmware/`. They belong to Samsung and are not part of this
-   repository.
-
-3. Build:
+2. Build:
 
        source build/envsetup.sh
        lunch lineage_a01core-userdebug
-       m pacote-odin
+       m bacon
 
-   To build for another model, run step 2 with its firmware and `m installclean` before
-   building again.
+The result is `out/target/product/a01core/lineage-18.1-*-a01core.zip`, for every model.
+Do not flash the `recovery.img`, `vbmeta.img` or `super_empty.img` found in the same folder.
 
-Output, in `out/target/product/a01core/`:
+### Optional: Odin package
 
-- `lineage_a01core-<model>-odin.tar`: `boot.img`, `super.img` and the correct `vbmeta.img`, for the
-  AP field in Odin.
-- `super.img`: `system`, `vendor`, `product` and `odm` (`m superimage` builds only this).
+An Odin package contains `super.img`, which includes `vendor` and `odm`. For that reason it
+**only fits one model**. Extract the firmware of that model and build with `A01CORE_ODIN=true`:
+
+       python3 device/samsung/a01core/tools/extrair-firmware.py FIRMWARE.zip
+       export A01CORE_ODIN=true
+       m installclean && m pacote-odin
+
+The result is `lineage_a01core-<model>-odin.tar`. Run `unset A01CORE_ODIN` and
+`m installclean` before building the ZIP again.
 
 ## Before flashing
 
@@ -123,11 +118,20 @@ Output, in `out/target/product/a01core/`:
   computer. They hold the IMEI and network calibration. Never share these files.
 - Keep a complete stock firmware of your model at hand, with the same or a newer binary
   version than the one installed. Older ones are rejected.
-- Extract the firmware version that is installed on the phone, or a newer one.
 - **Do not flash the `vbmeta.img` generated by the build** or any empty vbmeta. One SM-A013M
-  stopped booting (`OK_NOT_SIGNED`) with an empty one installed. The Odin package already
-  contains the right file.
-- Coming from the stock ROM, format data in recovery.
+  stopped booting (`OK_NOT_SIGNED`) with an empty one installed.
+
+## Installing
+
+1. Install the stock Android 10 firmware of your model, if it is not installed already.
+2. Create the vbmeta for your model. `FIRMWARE.zip` must be the version installed on the phone,
+   and `lz4` must be installed on the computer:
+
+       python3 tools/extrair-firmware.py FIRMWARE.zip
+
+3. In Odin, flash `prebuilt/firmware/vbmeta-<model>.tar` in the AP field, together with or before
+   a custom recovery (TWRP or OrangeFox).
+4. In the recovery, format data and install the ZIP.
 
 You do this at your own risk.
 

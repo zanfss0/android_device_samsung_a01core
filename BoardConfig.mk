@@ -47,6 +47,8 @@ BOARD_PLAT_PRIVATE_SEPOLICY_DIR += $(DEVICE_PATH)/sepolicy/private
 # Particoes
 BOARD_FLASH_BLOCK_SIZE := 131072
 BOARD_BOOTIMAGE_PARTITION_SIZE := 33554432
+BOARD_CACHEIMAGE_FILE_SYSTEM_TYPE := ext4
+BOARD_CACHEIMAGE_PARTITION_SIZE := 131072000
 BOARD_USES_METADATA_PARTITION := true
 TARGET_USERIMAGES_USE_EXT4 := true
 TARGET_USERIMAGES_USE_F2FS := true
@@ -54,27 +56,39 @@ BOARD_SYSTEMIMAGE_FILE_SYSTEM_TYPE := ext4
 BOARD_PRODUCTIMAGE_FILE_SYSTEM_TYPE := ext4
 TARGET_COPY_OUT_PRODUCT := product
 TARGET_COPY_OUT_VENDOR := vendor
-TARGET_COPY_OUT_ODM := odm
-BOARD_ROOT_EXTRA_FOLDERS := cache efs optics prism omr
+BOARD_ROOT_EXTRA_FOLDERS := efs optics prism omr
 
-# Arquivos e tamanhos da firmware de fabrica do modelo escolhido (ver README)
+# Super: tamanhos iguais no SM-A013F, SM-A013G, SM-A013M e SM-M013F
+BOARD_SUPER_PARTITION_SIZE := 2365587456
+BOARD_SUPER_PARTITION_GROUPS := main
+
+ifneq ($(A01CORE_ODIN),true)
+# ZIP universal: so system e product. O vendor e o odm ficam os do aparelho,
+# por isso 192 MiB dos 2361393152 do grupo sao reservados para eles.
+BOARD_MAIN_PARTITION_LIST := system product
+BOARD_MAIN_SIZE := 2160066560
+else
+# Pacote do Odin: inclui o vendor e o odm da firmware extraida. So serve no
+# modelo dela.
 FIRMWARE_PATH := $(DEVICE_PATH)/prebuilt/firmware
 ifneq ($(words $(wildcard $(addprefix $(FIRMWARE_PATH)/,vendor.img odm.img vbmeta.img firmware.mk))),4)
 $(error Falta a firmware de fabrica: rode $(DEVICE_PATH)/tools/extrair-firmware.py)
 endif
 include $(FIRMWARE_PATH)/firmware.mk
-
-# Super: system e product compilados, vendor e odm de fabrica
-BOARD_SUPER_PARTITION_SIZE := $(FIRMWARE_SUPER_SIZE)
-BOARD_SUPER_PARTITION_GROUPS := $(FIRMWARE_GROUP)
-BOARD_$(call to-upper,$(FIRMWARE_GROUP))_PARTITION_LIST := system vendor product odm
-BOARD_$(call to-upper,$(FIRMWARE_GROUP))_SIZE := $(FIRMWARE_GROUP_SIZE)
+BOARD_MAIN_PARTITION_LIST := system vendor product odm
+BOARD_MAIN_SIZE := 2361393152
 BOARD_BUILD_SUPER_IMAGE_BY_DEFAULT := true
 BOARD_PREBUILT_VENDORIMAGE := $(FIRMWARE_PATH)/vendor.img
 BOARD_PREBUILT_ODMIMAGE := $(FIRMWARE_PATH)/odm.img
+TARGET_COPY_OUT_ODM := odm
+TARGET_SKIP_OTA_PACKAGE := true
+endif
 
-# Recovery: usar TWRP
-TARGET_NO_RECOVERY := true
+# Recovery: usar TWRP ou OrangeFox. O recovery.img gerado nao deve ser gravado;
+# o build so precisa do recovery.fstab dele para montar o ZIP.
+BOARD_RECOVERYIMAGE_PARTITION_SIZE := 33554432
+TARGET_RECOVERY_FSTAB := $(DEVICE_PATH)/rootdir/recovery.fstab
+TARGET_OTA_ASSERT_DEVICE := a01core
 
 # AVB: vbmeta com verificacao desativada (exige bootloader desbloqueado).
 # Nao gravar o vbmeta gerado aqui: ver README.

@@ -9,12 +9,11 @@ PRODUCT_SHIPPING_API_LEVEL := 29
 PRODUCT_EXTRA_VNDK_VERSIONS := 29
 
 # Particoes dinamicas. Compilamos system e product; vendor e odm sao os de
-# fabrica, ja prontos. As quatro saem juntas na super.img.
+# fabrica, que continuam no aparelho.
 PRODUCT_USE_DYNAMIC_PARTITIONS := true
 PRODUCT_BUILD_SUPER_PARTITION := true
 PRODUCT_BUILD_VENDOR_IMAGE := false
 PRODUCT_BUILD_ODM_IMAGE := false
-PRODUCT_BUILD_RECOVERY_IMAGE := false
 
 # Tela 720x1480, 320 dpi
 PRODUCT_AAPT_CONFIG := normal

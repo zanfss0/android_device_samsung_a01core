@@ -18,14 +18,8 @@ PRODUCT_NAME := lineage_a01core
 PRODUCT_DEVICE := a01core
 PRODUCT_BRAND := samsung
 PRODUCT_MANUFACTURER := samsung
-
-# Modelo e fingerprint da firmware extraida. Sem ela, o BoardConfig.mk avisa.
--include device/samsung/a01core/prebuilt/firmware/firmware.mk
-PRODUCT_MODEL := $(FIRMWARE_MODEL)
+PRODUCT_MODEL := Galaxy A01 Core
 
 PRODUCT_GMS_CLIENTID_BASE := android-samsung
 
-BUILD_FINGERPRINT := $(FIRMWARE_FINGERPRINT)
-
-PRODUCT_BUILD_PROP_OVERRIDES += \
-    PRIVATE_BUILD_DESC="$(FIRMWARE_DESC)"
+# O modelo exato vem do vendor do aparelho durante o boot: ver system.prop

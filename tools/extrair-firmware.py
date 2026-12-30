@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""Extrai da firmware stock do Galaxy A01 Core / M01 Core o que a ROM reaproveita.
+"""Extrai o vbmeta, o vendor e o odm da firmware stock do Galaxy A01 Core / M01 Core.
 
 Uso: python3 tools/extrair-firmware.py FIRMWARE
 FIRMWARE: o .zip completo ou o arquivo AP_*.tar.md5. Precisa do programa "lz4".
-Use a firmware do MESMO modelo em que a ROM vai ser gravada.
+Use a firmware do MESMO modelo em que os arquivos vao ser gravados.
 
 Gera em prebuilt/firmware/:
-  vendor.img, odm.img   particoes de fabrica, entram na super.img
   vbmeta.img            o da Samsung, so com as flags em 3 (verificacao desligada)
-  firmware.mk           modelo, fingerprint e tamanhos, lidos pelo build
+  vbmeta-MODELO.tar     o mesmo vbmeta, para gravar pelo Odin
+  vendor.img, odm.img   particoes de fabrica, so para o pacote do Odin
+  firmware.mk           o modelo, lido pelo build do pacote do Odin
 """
 import hashlib, os, re, shutil, struct, subprocess, sys, tarfile, tempfile, zipfile
 
@@ -203,34 +204,26 @@ def main():
         tam, grupo, limite = separa_super(os.path.join(tmp, 'super.img'), tmp,
                                           ('vendor', 'odm'))
         confere(dados, tmp, ('vendor', 'odm'))
-        modelo, fingerprint = propriedades(
+        modelo, versao = propriedades(
             os.path.join(tmp, 'vendor.img'),
-            ('ro.product.vendor.model', 'ro.vendor.build.fingerprint'))
+            ('ro.product.vendor.model', 'ro.vendor.build.version.incremental'))
         if modelo not in MODELOS:
             erro('modelo %s nao previsto (%s)' % (modelo, ', '.join(MODELOS)))
-        # marca/produto/aparelho:versao/id/incremental:tipo/chaves
-        m = re.fullmatch(r'[^/]+/([^/]+)/[^:]+:([^/]+)/([^/]+)/([^:]+):([^/]+)/(\S+)', fingerprint)
-        if not m:
-            erro('fingerprint inesperado: ' + fingerprint)
-        produto, versao, ident, incremental, tipo, chaves = m.groups()
+        if (tam, grupo, limite) != (2365587456, 'main', 2361393152):
+            erro('tamanhos da super.img diferentes dos previstos no BoardConfig.mk')
         with open(vb, 'wb') as f:
             f.write(dados[:120] + struct.pack('>I', 3) + dados[124:])
         with open(os.path.join(tmp, 'firmware.mk'), 'w') as f:
-            f.write('# Gerado por tools/extrair-firmware.py\n'
-                    'FIRMWARE_MODEL := %s\n'
-                    'FIRMWARE_FINGERPRINT := %s\n'
-                    'FIRMWARE_DESC := %s-%s %s %s %s %s\n'
-                    'FIRMWARE_SUPER_SIZE := %d\n'
-                    'FIRMWARE_GROUP := %s\n'
-                    'FIRMWARE_GROUP_SIZE := %d\n'
-                    % (modelo, fingerprint, produto, tipo, versao, ident, incremental,
-                       chaves, tam, grupo, limite))
+            f.write('# Gerado por tools/extrair-firmware.py\nFIRMWARE_MODEL := %s\n' % modelo)
+        tar = 'vbmeta-%s.tar' % modelo
+        with tarfile.open(os.path.join(tmp, tar), 'w', format=tarfile.USTAR_FORMAT) as t:
+            t.add(vb, 'vbmeta.img')
 
         shutil.rmtree(SAIDA, ignore_errors=True)
         os.makedirs(SAIDA)
-        for nome in ('vendor.img', 'odm.img', 'vbmeta.img', 'firmware.mk'):
+        for nome in ('vendor.img', 'odm.img', 'vbmeta.img', 'firmware.mk', tar):
             os.replace(os.path.join(tmp, nome), os.path.join(SAIDA, nome))
-    print('Modelo: %s, firmware %s' % (modelo, incremental))
+    print('Modelo: %s, firmware %s' % (modelo, versao))
     print('Pronto:', SAIDA)
 
 
