@@ -1,3 +1,6 @@
 # Usa o modelo e o nome gravados no odm/vendor de fabrica (SM-A013F, SM-A013G,
 # SM-A013M ou SM-M013F). O fingerprint tambem e montado a partir deles.
 ro.product.property_source_order=odm,vendor,product,system_ext,system
+
+# Barra de navegacao na tela: o aparelho nao tem botoes fisicos
+qemu.hw.mainkeys=0

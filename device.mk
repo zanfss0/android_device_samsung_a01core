@@ -20,13 +20,12 @@ PRODUCT_AAPT_CONFIG := normal
 PRODUCT_AAPT_PREF_CONFIG := xhdpi
 PRODUCT_CHARACTERISTICS := phone
 
+# Brilho e power_profile ja vem do overlay que existe no vendor de fabrica
+PRODUCT_PACKAGE_OVERLAYS += $(LOCAL_PATH)/overlay
+
 # Primeiro estagio do boot
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/rootdir/fstab.mt6739:$(TARGET_COPY_OUT_RAMDISK)/fstab.mt6739
-
-# go_defaults.mk grava low_ram no vendor, que nao geramos: repetir no product
-PRODUCT_PRODUCT_PROPERTIES += \
-    ro.config.low_ram=true
 
 PRODUCT_SOONG_NAMESPACES += \
     $(LOCAL_PATH)

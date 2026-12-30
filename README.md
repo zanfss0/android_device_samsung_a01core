@@ -68,7 +68,8 @@ The layout is the same in the four firmwares above.
 | Path | Purpose |
 |---|---|
 | `BoardConfig.mk`, `device.mk`, `lineage_a01core.mk` | Board and product configuration |
-| `system.prop` | Makes the ROM use the model stored in the stock `odm` and `vendor` |
+| `system.prop` | Uses the model stored in the stock `odm` and `vendor`, enables the navigation bar |
+| `overlay` | Wi-Fi hotspot interface names |
 | `Android.mk` | Optional `pacote-odin` target |
 | `sepolicy/private` | Rules that used to live in Samsung's `system` |
 | `rootdir/fstab.mt6739` | First stage mounts |
@@ -134,6 +135,11 @@ The result is `lineage_a01core-<model>-odin.tar`. Run `unset A01CORE_ODIN` and
 4. In the recovery, format data and install the ZIP.
 
 You do this at your own risk.
+
+## Known limitations
+
+- No VoLTE or VoWiFi: MediaTek's IMS service was part of the stock `system`. Calls use 2G/3G, so
+  they will not work on networks without them.
 
 ## SELinux
 

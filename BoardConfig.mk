@@ -18,6 +18,9 @@ TARGET_BOOTLOADER_BOARD_NAME := k39tv1_bsp_1g_titan
 TARGET_NO_BOOTLOADER := true
 TARGET_SCREEN_DENSITY := 320
 
+# O go_defaults.mk ja usa esta variavel, entao o system.prop nao entra sozinho
+TARGET_SYSTEM_PROP += $(DEVICE_PATH)/system.prop
+
 # Kernel (compilado do source)
 TARGET_PREBUILT_KERNEL := $(DEVICE_PATH)/prebuilt/kernel
 BOARD_KERNEL_IMAGE_NAME := zImage
