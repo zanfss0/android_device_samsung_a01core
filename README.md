@@ -2,7 +2,8 @@
 
 Unofficial LineageOS 18.1 (Android 11) device tree for every Galaxy A01 Core and M01 Core model.
 
-> **Status: the ROM compiles, but it has not been tested on any phone yet.**
+> **Status: alpha. The ROM boots on a Galaxy A01 Core, but it is not ready for daily use.**
+> See [Test results](#test-results).
 > Read [Before flashing](#before-flashing) first.
 
 ## Supported models
@@ -14,8 +15,8 @@ Unofficial LineageOS 18.1 (Android 11) device tree for every Galaxy A01 Core and
 | SM-A013M | Galaxy A01 Core (Latin America) | A013MUBS3AWC1 |
 | SM-M013F | Galaxy M01 Core | M013FDDU7AWA1 |
 
-"Checked" means on a PC: build configuration, SELinux policy and model detection. The ROM has not
-been installed or booted on a phone.
+"Checked" means on a PC: build configuration, SELinux policy and model detection. Not every model
+has been tested on a phone.
 
 **One build works on all of them.** The installation ZIP only replaces `system`, `product` and
 `boot`. The stock `vendor` and `odm` stay on the phone, and the ROM reads the model from them
@@ -74,7 +75,7 @@ The layout is the same in the four firmwares above.
 | `sepolicy/private` | Rules that used to live in Samsung's `system` |
 | `rootdir/fstab.mt6739` | First stage mounts |
 | `rootdir/recovery.fstab` | Partitions used to create the installation ZIP |
-| `prebuilt/kernel`, `kernel/a013m.patch` | Kernel and the changes made to its source |
+| `prebuilt/kernel`, `kernel/*.patch` | Kernel and the changes made to its source |
 | `prebuilt/dtb` | Device tree blob, identical to the stock one of every model |
 | `prebuilt/dtbo-ltn.img` | SM-A013M overlays. Reference only: not built, do not flash |
 | `tools/extrair-firmware.py` | Creates the vbmeta for your model from its stock firmware |
@@ -136,6 +137,24 @@ The result is `lineage_a01core-<model>-odin.tar`. Run `unset A01CORE_ODIN` and
 
 You do this at your own risk.
 
+## Test results
+
+First test on a phone, 31 December 2026:
+
+| Result | Features |
+|---|---|
+| Working | Power on/off, battery level, sleep and wake, stability, alarm, touch, brightness, rotation, buttons, SIM and signal, USB, speaker, earpiece, flashlight, vibration, SD card |
+| Not working | Offline charging, Wi-Fi, Bluetooth, headphone jack, rear and front cameras, video recording |
+| Not tested | Calls, SMS, 4G data, hotspot, GPS, microphone, speakerphone, proximity sensor, banking apps |
+
+Changes made after that test, **not confirmed on a phone yet**:
+
+- Wi-Fi and Bluetooth: `prebuilt/kernel` was missing their drivers. The GPS driver was missing too.
+- Headphone jack: Android was waiting for events this kernel does not send.
+- Offline charging: the charging screen service did not exist.
+
+The cameras are still under investigation and need a log from the phone.
+
 ## Known limitations
 
 - No VoLTE or VoWiFi: MediaTek's IMS service was part of the stock `system`. Calls use 2G/3G, so
@@ -154,11 +173,17 @@ You do this at your own risk.
 ## Kernel
 
 Built from https://github.com/almondnguyen/android_kernel_samsung_a01core (commit `108ef42fe`)
-with `kernel/a013m.patch` applied, `a01core_defconfig` and Android's GCC 4.9.
+with `kernel/a013m.patch` and `kernel/connectivity.patch` applied, `a01core_defconfig` and Android's GCC 4.9.
 
 The public source forces SELinux to permissive. The patch removes that, restores dm-verity and
 selects the Latin America overlays. The kernel used by the public TWRP builds is always
 permissive, so it cannot replace this one.
+
+The public source also leaves the Wi-Fi, Bluetooth and GPS drivers out of the build.
+`connectivity.patch` builds them into the kernel, as in the stock one. The GPS driver is missing
+from that source and comes from Motorola's
+[MediaTek GPS module](https://github.com/MotorolaMobilityLLC/vendor-mediatek-kernel_modules-connectivity-gps)
+(branch `android-10-release-qof`).
 
 ## Related
 
@@ -173,4 +198,4 @@ permissive, so it cannot replace this one.
 
 ## Licenses
 
-Files in this tree: Apache-2.0. `prebuilt/kernel` and `kernel/a013m.patch`: GPL-2.0.
+Files in this tree: Apache-2.0. `prebuilt/kernel` and `kernel/*.patch`: GPL-2.0.

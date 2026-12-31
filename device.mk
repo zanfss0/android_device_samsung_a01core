@@ -23,6 +23,10 @@ PRODUCT_CHARACTERISTICS := phone
 # Brilho e power_profile ja vem do overlay que existe no vendor de fabrica
 PRODUCT_PACKAGE_OVERLAYS += $(LOCAL_PATH)/overlay
 
+# Carregamento com o aparelho desligado
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/rootdir/init.a01core.charger.rc:$(TARGET_COPY_OUT_SYSTEM)/etc/init/init.a01core.charger.rc
+
 # Primeiro estagio do boot
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/rootdir/fstab.mt6739:$(TARGET_COPY_OUT_RAMDISK)/fstab.mt6739

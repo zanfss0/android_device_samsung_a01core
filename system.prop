@@ -4,3 +4,9 @@ ro.product.property_source_order=odm,vendor,product,system_ext,system
 
 # Barra de navegacao na tela: o aparelho nao tem botoes fisicos
 qemu.hw.mainkeys=0
+
+# Estas ficavam no system original e sao lidas pelo vendor
+ro.bt.bdaddr_path=/mnt/vendor/efs/bluetooth/bt_addr
+wifi.interface=wlan0
+wifi.direct.interface=p2p0
+wifi.tethering.interface=ap0
