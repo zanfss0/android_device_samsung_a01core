@@ -139,7 +139,7 @@ You do this at your own risk.
 
 ## Test results
 
-Tested on a Galaxy A01 Core. The other models have not been reported yet.
+Tested on a SM-A013M (baseband A013MUBU3AUH2). The other models have not been reported yet.
 
 | Result | Features |
 |---|---|
