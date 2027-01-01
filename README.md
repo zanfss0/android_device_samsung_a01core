@@ -2,7 +2,7 @@
 
 Unofficial LineageOS 18.1 (Android 11) device tree for every Galaxy A01 Core and M01 Core model.
 
-> **Status: the ROM boots on a Galaxy A01 Core and every problem found in the first test is fixed.**
+> **Status: beta. Most features work on a SM-A013M. Calls, SMS and 4G data have not been tested yet.**
 > See [Test results](#test-results).
 > Read [Before flashing](#before-flashing) first.
 
@@ -140,11 +140,14 @@ You do this at your own risk.
 ## Test results
 
 Tested on a SM-A013M (baseband A013MUBU3AUH2). The other models have not been reported yet.
+Last report: 1 January 2027.
 
 | Result | Features |
 |---|---|
-| Working | Power on/off, battery level, offline charging, sleep and wake, stability, alarm, touch, brightness, rotation, buttons, SIM and signal, Wi-Fi, Bluetooth, USB, speaker, earpiece, headphone jack, rear and front cameras, video recording, flashlight, vibration, SD card |
-| No detailed report yet | Calls, SMS, 4G data, hotspot, GPS, microphone, speakerphone, proximity sensor, banking apps |
+| Working | Power on/off, battery level, offline charging, sleep and wake, stability, alarm, touch, brightness, rotation, buttons, SIM and signal, Wi-Fi, Bluetooth, USB, speaker, earpiece, headphone jack, rear and front cameras, video recording, flashlight, vibration, SD card, microphone, screenshots, screen recorder |
+| Partial | USB OTG (details not known yet) |
+| Not tested | Calls, call audio and speakerphone, SMS, 4G data, hotspot, GPS, proximity sensor, banking apps, video streaming |
+| Notes | Moderate heating reported |
 
 Fixed after the first test (31 December 2026):
 
