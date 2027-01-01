@@ -2,7 +2,7 @@
 
 Unofficial LineageOS 18.1 (Android 11) device tree for every Galaxy A01 Core and M01 Core model.
 
-> **Status: alpha. The ROM boots on a Galaxy A01 Core, but it is not ready for daily use.**
+> **Status: the ROM boots on a Galaxy A01 Core and every problem found in the first test is fixed.**
 > See [Test results](#test-results).
 > Read [Before flashing](#before-flashing) first.
 
@@ -139,21 +139,20 @@ You do this at your own risk.
 
 ## Test results
 
-First test on a phone, 31 December 2026:
+Tested on a Galaxy A01 Core. The other models have not been reported yet.
 
 | Result | Features |
 |---|---|
-| Working | Power on/off, battery level, sleep and wake, stability, alarm, touch, brightness, rotation, buttons, SIM and signal, USB, speaker, earpiece, flashlight, vibration, SD card |
-| Not working | Offline charging, Wi-Fi, Bluetooth, headphone jack, rear and front cameras, video recording |
-| Not tested | Calls, SMS, 4G data, hotspot, GPS, microphone, speakerphone, proximity sensor, banking apps |
+| Working | Power on/off, battery level, offline charging, sleep and wake, stability, alarm, touch, brightness, rotation, buttons, SIM and signal, Wi-Fi, Bluetooth, USB, speaker, earpiece, headphone jack, rear and front cameras, video recording, flashlight, vibration, SD card |
+| No detailed report yet | Calls, SMS, 4G data, hotspot, GPS, microphone, speakerphone, proximity sensor, banking apps |
 
-Changes made after that test, **not confirmed on a phone yet**:
+Fixed after the first test (31 December 2026):
 
 - Wi-Fi and Bluetooth: `prebuilt/kernel` was missing their drivers. The GPS driver was missing too.
 - Headphone jack: Android was waiting for events this kernel does not send.
 - Offline charging: the charging screen service did not exist.
-
-The cameras are still under investigation and need a log from the phone.
+- Cameras and video recording: they started working in the same build. The exact cause was not
+  identified.
 
 ## Known limitations
 
