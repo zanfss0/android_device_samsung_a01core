@@ -134,6 +134,9 @@ The result is `lineage_a01core-<model>-odin.tar`. Run `unset A01CORE_ODIN` and
 3. In Odin, flash `prebuilt/firmware/vbmeta-<model>.tar` in the AP field, together with or before
    a custom recovery (TWRP or OrangeFox).
 4. In the recovery, format data and install the ZIP.
+5. Google apps are optional and not included. Use a small package for **Android 11, `arm`** (not
+   `arm64`) and install it right after the ROM, before the first boot. Builds made before
+   1 January 2027 have no free space for it.
 
 You do this at your own risk.
 
