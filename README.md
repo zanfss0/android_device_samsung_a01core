@@ -147,7 +147,7 @@ Last report: 1 January 2027.
 
 | Result | Features |
 |---|---|
-| Working | Power on/off, battery level, offline charging, sleep and wake, stability, alarm, touch, brightness, rotation, buttons, SIM and signal, Wi-Fi, Bluetooth, USB, speaker, earpiece, headphone jack, rear and front cameras, video recording, flashlight, vibration, SD card, microphone, screenshots, screen recorder |
+| Working | Power on/off, battery level, offline charging, sleep and wake, stability, alarm, touch, brightness, rotation, buttons, SIM and signal, Wi-Fi, Bluetooth, USB, speaker, earpiece, headphone jack, rear and front cameras, video recording, flashlight, vibration, SD card, microphone, screenshots, screen recorder, installing Google apps |
 | Partial | USB OTG (details not known yet) |
 | Not tested | Calls, call audio and speakerphone, SMS, 4G data, hotspot, GPS, proximity sensor, banking apps, video streaming |
 | Notes | Moderate heating reported |
