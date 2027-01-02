@@ -1,2 +1,2 @@
-# Declarado tambem no vendor de fabrica, que ja tem as regras de uso
+# Also declared in the stock vendor, which already has the rules that use it
 type omr_file, file_type;

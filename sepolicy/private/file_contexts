@@ -1,5 +1,5 @@
-# Pontos de montagem da Samsung na raiz do system. Rotulos iguais aos do vendor
-# de fabrica, que o build nao enxerga; sem eles o system.img nao e gerado.
+# Samsung mount points in the root of system. Same labels as the stock vendor, which
+# the build cannot see; without them system.img is not generated.
 /omr       u:object_r:omr_file:s0
 /optics    u:object_r:vendor_file:s0
 /prism     u:object_r:system_file:s0

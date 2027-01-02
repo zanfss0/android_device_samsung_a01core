@@ -1,6 +1,6 @@
-# fstab do primeiro estagio (ramdisk). Baseado no fstab.mt6739 do vendor stock,
-# sem as flags avb, porque system e product nao sao assinados pela Samsung.
-# As demais particoes sao montadas pelo /vendor/etc/fstab.mt6739 de fabrica.
+# First stage fstab (ramdisk). Based on the fstab.mt6739 of the stock vendor, without
+# the avb flags, because system and product are not signed by Samsung.
+# The other partitions are mounted by the stock /vendor/etc/fstab.mt6739.
 #<src>	<mnt_point>	<type>	<mnt_flags>	<fs_mgr_flags>
 system	/system	ext4	ro	wait,logical,first_stage_mount
 vendor	/vendor	ext4	ro	wait,logical,first_stage_mount

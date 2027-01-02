@@ -6,6 +6,11 @@ Unofficial LineageOS 18.1 (Android 11) device tree for every Galaxy A01 Core and
 > See [Test results](#test-results).
 > Read [Before flashing](#before-flashing) first.
 
+## Download
+
+- ROM: https://sourceforge.net/projects/los-18-1-unofficial--a01-core/
+- XDA thread: https://xdaforums.com/t/rom-11-unofficial-beta-lineageos-18-1-for-galaxy-a01-core-m01-core-a01core.4816221/
+
 ## Supported models
 
 | Model | Name | Firmware checked with this tree |
@@ -71,14 +76,14 @@ The layout is the same in the four firmwares above.
 | `BoardConfig.mk`, `device.mk`, `lineage_a01core.mk` | Board and product configuration |
 | `system.prop` | Uses the model stored in the stock `odm` and `vendor`, enables the navigation bar |
 | `overlay` | Wi-Fi hotspot interface names |
-| `Android.mk` | Optional `pacote-odin` target |
+| `Android.mk` | Optional `odin-package` target |
 | `sepolicy/private` | Rules that used to live in Samsung's `system` |
 | `rootdir/fstab.mt6739` | First stage mounts |
 | `rootdir/recovery.fstab` | Partitions used to create the installation ZIP |
 | `prebuilt/kernel`, `kernel/*.patch` | Kernel and the changes made to its source |
 | `prebuilt/dtb` | Device tree blob, identical to the stock one of every model |
 | `prebuilt/dtbo-ltn.img` | SM-A013M overlays. Reference only: not built, do not flash |
-| `tools/extrair-firmware.py` | Creates the vbmeta for your model from its stock firmware |
+| `tools/extract-firmware.py` | Creates the vbmeta for your model from its stock firmware |
 | `tools/mkdtimg-samsung.py` | Creates dtb/dtbo images in Samsung's format |
 
 ## Building
@@ -106,9 +111,9 @@ Do not flash the `recovery.img`, `vbmeta.img` or `super_empty.img` found in the 
 An Odin package contains `super.img`, which includes `vendor` and `odm`. For that reason it
 **only fits one model**. Extract the firmware of that model and build with `A01CORE_ODIN=true`:
 
-       python3 device/samsung/a01core/tools/extrair-firmware.py FIRMWARE.zip
+       python3 device/samsung/a01core/tools/extract-firmware.py FIRMWARE.zip
        export A01CORE_ODIN=true
-       m installclean && m pacote-odin
+       m installclean && m odin-package
 
 The result is `lineage_a01core-<model>-odin.tar`. Run `unset A01CORE_ODIN` and
 `m installclean` before building the ZIP again.
@@ -129,22 +134,24 @@ The result is `lineage_a01core-<model>-odin.tar`. Run `unset A01CORE_ODIN` and
 2. Create the vbmeta for your model. `FIRMWARE.zip` must be the version installed on the phone,
    and `lz4` must be installed on the computer:
 
-       python3 tools/extrair-firmware.py FIRMWARE.zip
+       python3 tools/extract-firmware.py FIRMWARE.zip
 
 3. In Odin, flash `prebuilt/firmware/vbmeta-<model>.tar` in the AP field, together with or before
    a custom recovery (TWRP or OrangeFox).
-4. In the recovery, format data and install the ZIP.
-5. Google apps are optional and not included. Use a small package for **Android 11, `arm`** and install
-   it right after the ROM, before the first boot. MindTheGapps `arm` was tested and works on a
-   SM-A013M. `arm64` packages (NikGapps, MindTheGapps) were tested and do not work: the system is
-   32-bit (`armeabi-v7a`). Heavy
-   packages may cause lag and freezes. Builds made before 1 January 2027 have no free space.
+4. In the recovery, format data, reboot to recovery and install the ROM ZIP.
+5. Install the DM Verity Force Encryption ZIP. **It is required.** With forced encryption
+   disabled, your data may be stored unencrypted.
+6. Google apps are optional and not included. Use a small package for **Android 11, `arm`** and
+   install it before the first boot. MindTheGapps `arm` was tested and works on a SM-A013M.
+   `arm64` packages (NikGapps, MindTheGapps) were tested and do not work: the system is 32-bit
+   (`armeabi-v7a`). Heavy packages may cause lag and freezes. Builds made before 1 January 2027
+   have no free space for them.
 
 You do this at your own risk.
 
 ## Test results
 
-Tested on a SM-A013M (baseband A013MUBU3AUH2). The other models have not been reported yet.
+Tested by onlyosoreta_ on a SM-A013M (baseband A013MUBU3AUH2). The other models have not been reported yet.
 Last report: 1 January 2027.
 
 | Result | Features |
@@ -202,7 +209,7 @@ from that source and comes from Motorola's
 - LineageOS and the Android Open Source Project
 - almondnguyen: kernel source and the
   [a01core TWRP tree](https://github.com/almondnguyen/twrp_device_samsung_a01core)
-- Everyone who helped with testing
+- onlyosoreta_: testing on a real SM-A013M
 
 ## Licenses
 

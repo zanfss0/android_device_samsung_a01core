@@ -1,4 +1,4 @@
-# Propriedades que o RIL da Samsung grava. Rotulos iguais aos do system stock.
+# Properties written by Samsung's RIL. Same labels as in the stock system.
 persist.ims.gcfmode     u:object_r:exported_radio_prop:s0
 persist.ims.mock.       u:object_r:exported_radio_prop:s0
 persist.ims.pctmode     u:object_r:exported_radio_prop:s0

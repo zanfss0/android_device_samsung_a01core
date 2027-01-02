@@ -1,2 +1,2 @@
-# Vibrador
+# Vibrator
 genfscon sysfs /devices/platform/vibrator@0/leds/vibrator u:object_r:sysfs_vibrator:s0

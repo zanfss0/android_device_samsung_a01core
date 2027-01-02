@@ -1,4 +1,4 @@
-# Usado pelo build para montar o ZIP de instalacao
+# Used by the build to create the installation ZIP
 #<src>	<mnt_point>	<type>	<mnt_flags>	<fs_mgr_flags>
 system	/system	ext4	ro	wait,logical
 product	/product	ext4	ro	wait,logical

@@ -5,10 +5,10 @@
 # Android Go
 $(call inherit-product, $(SRC_TARGET_DIR)/product/go_defaults.mk)
 
-# Base de telefone, somente 32 bits
+# Phone base, 32-bit only
 $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
 
-# LineageOS (conjunto minimo, variante Go)
+# LineageOS (minimal set, Go variant)
 $(call inherit-product, vendor/lineage/config/common_mini_go_phone.mk)
 $(call inherit-product, vendor/lineage/config/telephony.mk)
 
@@ -22,4 +22,4 @@ PRODUCT_MODEL := Galaxy A01 Core
 
 PRODUCT_GMS_CLIENTID_BASE := android-samsung
 
-# O modelo exato vem do vendor do aparelho durante o boot: ver system.prop
+# The exact model is read from the vendor of the device at boot: see system.prop

@@ -1,5 +1,5 @@
-# HAL de GPU da MediaTek (vendor.mediatek.hardware.gpu@1.0). O vendor de fabrica
-# traz as regras, mas a lista de clientes ficava no system da Samsung.
+# MediaTek GPU HAL (vendor.mediatek.hardware.gpu@1.0). The stock vendor has the
+# rules, but the list of clients was part of Samsung's system.
 attribute hal_gpu_client;
 
 typeattribute bootanim hal_gpu_client;

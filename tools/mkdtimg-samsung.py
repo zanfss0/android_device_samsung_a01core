@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Gera dtb.img/dtbo.img no formato exato usado pela Samsung no a01core.
+"""Create dtb.img/dtbo.img in the exact format Samsung uses on the a01core.
 
-uso: mkdtimg-samsung.py {dtb|dtbo} saida.img arquivo.dtb [arquivo.dtb ...]
+usage: mkdtimg-samsung.py {dtb|dtbo} output.img file.dtb [file.dtb ...]
 """
 import struct
 import sys
@@ -11,7 +11,7 @@ FDT_MAGIC = 0xD00DFEED
 
 
 def prop_u32(fdt, name):
-    """Le uma propriedade u32 do no raiz."""
+    """Read a u32 property from the root node."""
     off_struct, off_strings = struct.unpack(">2I", fdt[8:16])
     pos, depth = off_struct, 0
     while True:
@@ -30,7 +30,7 @@ def prop_u32(fdt, name):
                 return struct.unpack(">I", fdt[pos + 8:pos + 12])[0]
             pos = (pos + 8 + size + 3) & ~3
         elif token == 9:
-            raise SystemExit(f"propriedade {name} nao encontrada")
+            raise SystemExit(f"property {name} not found")
 
 
 def main():
@@ -42,13 +42,13 @@ def main():
         with open(path, "rb") as f:
             blobs.append(f.read())
         if struct.unpack(">I", blobs[-1][:4])[0] != FDT_MAGIC:
-            raise SystemExit(f"{path}: nao e um dtb")
+            raise SystemExit(f"{path}: not a dtb")
     offset = 32 + 32 * len(blobs)
     table = b""
     for blob in blobs:
         custom = b"\0" * 8
         if kind == "dtbo":
-            # A Samsung grava a revisao em little-endian, diferente do resto
+            # Samsung stores the revision in little-endian, unlike everything else
             custom = struct.pack("<2I", prop_u32(blob, "dtbo-hw_rev"),
                                  prop_u32(blob, "dtbo-hw_rev_end"))
         table += struct.pack(">4I", len(blob), offset, 0, 0) + custom + b"\0" * 8

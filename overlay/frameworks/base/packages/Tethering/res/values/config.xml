@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <resources>
-    <!-- O roteador Wi-Fi do vendor de fabrica usa swlan0 ou ap0 -->
+    <!-- The Wi-Fi hotspot of the stock vendor uses swlan0 or ap0 -->
     <string-array translatable="false" name="config_tether_wifi_regexs">
         <item>"wlan\\d"</item>
         <item>"softap\\d"</item>

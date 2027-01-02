@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <resources>
-    <!-- O kernel avisa sobre o fone P2 so por /dev/input (ACCDET); nao existe "h2w" -->
+    <!-- The kernel reports the headphone jack only through /dev/input (ACCDET); there is no "h2w" -->
     <bool name="config_useDevInputEventForAudioJack">true</bool>
 </resources>

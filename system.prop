@@ -1,11 +1,11 @@
-# Usa o modelo e o nome gravados no odm/vendor de fabrica (SM-A013F, SM-A013G,
-# SM-A013M ou SM-M013F). O fingerprint tambem e montado a partir deles.
+# Use the model and name stored in the stock odm/vendor (SM-A013F, SM-A013G,
+# SM-A013M or SM-M013F). The fingerprint is also built from them.
 ro.product.property_source_order=odm,vendor,product,system_ext,system
 
-# Barra de navegacao na tela: o aparelho nao tem botoes fisicos
+# On-screen navigation bar: the device has no physical buttons
 qemu.hw.mainkeys=0
 
-# Estas ficavam no system original e sao lidas pelo vendor
+# These were part of the stock system and are read by the vendor
 ro.bt.bdaddr_path=/mnt/vendor/efs/bluetooth/bt_addr
 wifi.interface=wlan0
 wifi.direct.interface=p2p0
